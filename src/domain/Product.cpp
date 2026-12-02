@@ -45,4 +45,10 @@ Product::Product(
         }
     }
 
+    const string& Product::getProductCode() const{
+        return productCode;
+    }
     
+    const string& Product::getName() const {
+        return name;
+    }
