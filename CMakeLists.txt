@@ -16,6 +16,8 @@ add_executable(GrocerPOS
     src/main.cpp
     src/domain/Product.cpp
     src/domain/ProductCatalog.cpp
+    src/domain/CartItem.cpp
+    src/domain/ShoppingCart.cpp
 )
 
 
@@ -29,6 +31,24 @@ add_executable(ProductCatalogTest
 )
 target_include_directories(ProductCatalogTest PRIVATE include)
 add_test(NAME ProductCatalogTest COMMAND ProductCatalogTest)
+
+add_executable(CartItemTest
+    tests/CartItemTest.cpp
+    src/domain/Product.cpp
+    src/domain/CartItem.cpp
+)
+target_include_directories(CartItemTest PRIVATE include)
+add_test(NAME CartItem COMMAND CartItemTest)
+
+
+add_executable(ShoppingCartTest
+    tests/ShoppingCartTest.cpp
+    src/domain/Product.cpp
+    src/domain/CartItem.cpp
+    src/domain/ShoppingCart.cpp
+)
+target_include_directories(ShoppingCartTest PRIVATE include)
+add_test(NAME ShoppingCartTest COMMAND ShoppingCartTest)
 
 # Enable compiler warnings for GCC and Clang
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

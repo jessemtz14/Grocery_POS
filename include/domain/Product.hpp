@@ -13,7 +13,8 @@ class Product {
 public:
     Product(int productId, const string& name,
             const string& productCode, const string& category,
-            int priceInCents, PricingType pricingType, bool active = true);
+            int priceInCents, PricingType pricingType, bool active = true,
+            bool taxable = false);
 
     int getProductId() const;
     const string& getName() const;
@@ -22,6 +23,7 @@ public:
     int getPriceInCents() const;
     PricingType getPricingType() const;
     bool isActive() const;
+    bool isTaxable() const;
 
     void setName(const string& name);
     void setCategory(const string& category);
@@ -36,6 +38,7 @@ private:
     int priceInCents;
     PricingType pricingType;
     bool active;
+    bool taxable;
 };
 
 #endif

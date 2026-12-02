@@ -11,7 +11,8 @@ Product::Product(
     const string& category, 
     int priceInCents, 
     PricingType pricingType,
-    bool active
+    bool active,
+    bool taxable
 ) 
     : productId(productId),
       name(name), 
@@ -19,7 +20,8 @@ Product::Product(
       category(category), 
       priceInCents(priceInCents), 
       pricingType(pricingType),
-      active(active) 
+      active(active),
+      taxable(taxable)
     {
         // Ensure the product has a valid identifier.
         if (productId <= 0) {
@@ -45,10 +47,35 @@ Product::Product(
         }
     }
 
-    const string& Product::getProductCode() const{
-        return productCode;
+    // Getters
+    const string& Product::getProductCode() const{return productCode;}
+    const string& Product::getName() const {return name;}
+    int Product::getProductId() const {return productId;}
+    const string& Product::getCategory() const {return category;}
+    int Product::getPriceInCents() const { return priceInCents;}
+    PricingType Product::getPricingType() const {return pricingType;}
+    bool Product::isActive() const {return active;}
+
+    // Setters
+    void Product::setName(const string& value){
+        if(value.empty()){
+            throw invalid_argument("Product name cannot be empty.");
+        }
+        name = value;
     }
-    
-    const string& Product::getName() const {
-        return name;
+
+    void Product::setCategory(const string& value){
+        if(value.empty()){
+            throw invalid_argument("Product category cannot be empty.");
+        }
+        category = value;
     }
+
+    void Product::setPriceInCents(int value){
+        if(value < 0){
+            throw invalid_argument("Product price cannot be negative.");
+        }
+        priceInCents = value;
+    }
+
+    void Product::setActive(bool value) {active = value;}
