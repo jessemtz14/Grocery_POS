@@ -12,6 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Create the application executable
 add_executable(GrocerPOS
     src/main.cpp
+    src/domain/Product.cpp
 )
 
 # Specify where the project header files are located
