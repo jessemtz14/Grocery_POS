@@ -1,0 +1,100 @@
+#include "persistence/SaleRepository.hpp"
+
+#include <stdexcept>
+#include <string>
+using namespace std;
+
+namespace{
+void runSql(sqlite3* db, const char* sql) {
+    if(sqlite3_exec(db, sql, nullptr, nullptr, nullptr) != SQLITE_OK){
+        throw runtime_error(sqlite3_errmsg(db));
+    }
+}
+}
+
+SaleRepository::SaleRepository(DatabaseManager& database)
+    : database(database) {}
+
+int64_t SaleRepository::save(
+    const ShoppingCart& cart,
+    const CheckoutResult& result
+) {
+    if (cart.getItems().empty()){
+        throw invalid_argument("Cannot save an empty sale.");
+    }
+
+    sqlite3* db = database.get();
+    runSql(db, "BEGIN IMMEDIATE;");
+
+    sqlite3_stmt* statement = nullptr;
+    try {
+        const char* saleSql = 
+            "INSERT INTO sales "
+            "(subtotal_cents, tax_cents, total_cents, "
+            "cash_tendered_cents, change_cents) "
+            "VALUES (?, ?, ?, ?, ?);";
+
+        if (sqlite3_prepare_v2(db, saleSql, -1, &statement, nullptr)
+            != SQLITE_OK) {
+                throw runtime_error(sqlite3_errmsg(db));
+        }
+
+        sqlite3_bind_int(statement, 1, result.subtotalInCents);
+        sqlite3_bind_int(statement, 2, result.taxInCents);
+        sqlite3_bind_int(statement, 3, result.totalInCents);
+        sqlite3_bind_int(statement, 4, result.cashTenderedInCents);
+        sqlite3_bind_int(statement, 5, result.changeInCents);
+
+        if(sqlite3_step(statement) != SQLITE_DONE){
+            throw runtime_error(sqlite3_errmsg(db));
+        }
+        sqlite3_finalize(statement);
+        statement = nullptr;
+
+        const int64_t saleId = sqlite3_last_insert_rowid(db);
+
+        const char* itemSql = 
+            "INSERT INTO sale_items "
+            "(sale_id, product_code, product_name, pricing_type, "
+            "quantity, weight_millipounds, unit_price_cents, "
+            "line_total_cents) VALUES(?, ?, ?, ?, ?, ?, ?, ?);";
+        
+        if(sqlite3_prepare_v2(db, itemSql, -1, &statement, nullptr)
+            != SQLITE_OK){
+                throw runtime_error(sqlite3_errmsg(db));
+        }
+        for (const CartItem& item : cart.getItems()) {
+            sqlite3_reset(statement);
+            sqlite3_clear_bindings(statement);
+
+            const Product& product = item.getProduct();
+            const char* type =
+                product.getPricingType() == PricingType::UNIT
+                    ? "UNIT" : "WEIGHTED";
+
+            sqlite3_bind_int64(statement, 1, saleId);
+            sqlite3_bind_text(statement, 2,
+                product.getProductCode().c_str(), -1, SQLITE_TRANSIENT);
+            sqlite3_bind_text(statement, 3,
+                product.getName().c_str(), -1, SQLITE_TRANSIENT);
+            sqlite3_bind_text(statement, 4, type, -1, SQLITE_TRANSIENT);
+            sqlite3_bind_int(statement, 5, item.getQuantity());
+            sqlite3_bind_int(statement, 6, item.getWeightMillipounds());
+            sqlite3_bind_int(statement, 7, product.getPriceInCents());
+            sqlite3_bind_int(statement, 8, item.getLineTotalInCents());
+
+            if (sqlite3_step(statement) != SQLITE_DONE) {
+                throw std::runtime_error(sqlite3_errmsg(db));
+            }
+        }
+
+        sqlite3_finalize(statement);
+        statement = nullptr;
+        runSql(db, "COMMIT;");
+        return saleId;
+    } catch (...) {
+        sqlite3_finalize(statement);
+        sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+        throw;
+    }
+}
