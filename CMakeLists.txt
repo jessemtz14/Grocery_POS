@@ -18,6 +18,9 @@ add_executable(GrocerPOS
     src/domain/ProductCatalog.cpp
     src/domain/CartItem.cpp
     src/domain/ShoppingCart.cpp
+    src/domain/PricingEngine.cpp
+    src/domain/CheckoutService.cpp
+    src/domain/ReceiptGenerator.cpp
 )
 
 
@@ -49,6 +52,29 @@ add_executable(ShoppingCartTest
 )
 target_include_directories(ShoppingCartTest PRIVATE include)
 add_test(NAME ShoppingCartTest COMMAND ShoppingCartTest)
+
+
+add_executable(PricingEngineTest
+    tests/PricingEngineTest.cpp
+    src/domain/Product.cpp
+    src/domain/CartItem.cpp
+    src/domain/ShoppingCart.cpp
+    src/domain/PricingEngine.cpp
+)
+target_include_directories(PricingEngineTest PRIVATE include)
+add_test(NAME PricingEngineTest COMMAND PricingEngineTest)
+
+add_executable(CheckoutServiceTest
+    tests/CheckoutServiceTest.cpp
+    src/domain/Product.cpp
+    src/domain/CartItem.cpp
+    src/domain/ShoppingCart.cpp
+    src/domain/PricingEngine.cpp
+    src/domain/CheckoutService.cpp
+    src/domain/ReceiptGenerator.cpp
+)
+target_include_directories(CheckoutServiceTest PRIVATE include)
+add_test(NAME CheckoutServiceTest COMMAND CheckoutServiceTest)
 
 # Enable compiler warnings for GCC and Clang
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")

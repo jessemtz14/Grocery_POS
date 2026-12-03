@@ -55,6 +55,7 @@ Product::Product(
     int Product::getPriceInCents() const { return priceInCents;}
     PricingType Product::getPricingType() const {return pricingType;}
     bool Product::isActive() const {return active;}
+    bool Product::isTaxable() const {return taxable;}
 
     // Setters
     void Product::setName(const string& value){
