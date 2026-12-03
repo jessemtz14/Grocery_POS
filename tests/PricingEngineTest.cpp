@@ -16,4 +16,13 @@ int main() {
     assert(pricing.getTaxableSubtotalInCents(cart) == 299);
     assert(pricing.calculateTaxInCents(cart) == 25);
     assert(pricing.calculateTotalInCents(cart) == 1022);
+
+    Product taxableSoap(20, "Soap", "SOAP20", "Household",
+                    299, PricingType::UNIT, true, true);
+    ShoppingCart twoSoapCart;
+    twoSoapCart.addItem(CartItem(taxableSoap, 2, 0));
+
+    PricingEngine perUnitPricing(825);
+    assert(perUnitPricing.calculateTaxInCents(twoSoapCart) == 50);
+    assert(perUnitPricing.calculateTotalInCents(twoSoapCart) == 648);
 }

@@ -27,10 +27,28 @@ int PricingEngine::getTaxableSubtotalInCents(const ShoppingCart& cart) const {
 }
 
 int PricingEngine::calculateTaxInCents(const ShoppingCart& cart) const {
-    const int64_t taxable = getTaxableSubtotalInCents(cart);
-    return static_cast<int>(
-        (taxable * taxRateBasisPoints + 5000) / 10000
-    );
+    std::int64_t tax = 0;
+
+    for (const CartItem& item : cart.getItems()) {
+        if (!item.getProduct().isTaxable()) {
+            continue;
+        }
+
+        if (item.getProduct().getPricingType() == PricingType::UNIT) {
+            const std::int64_t taxPerUnit =
+                (std::int64_t{item.getProduct().getPriceInCents()} *
+                 taxRateBasisPoints + 5000) / 10000;
+            tax += taxPerUnit * item.getQuantity();
+        } else {
+            tax += (std::int64_t{item.getLineTotalInCents()} *
+                    taxRateBasisPoints + 5000) / 10000;
+        }
+    }
+
+    if (tax > std::numeric_limits<int>::max()) {
+        throw std::overflow_error("Tax total is too large.");
+    }
+    return static_cast<int>(tax);
 }
 
 int PricingEngine::calculateTotalInCents(const ShoppingCart& cart) const{
