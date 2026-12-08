@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cstdint>
 #include "domain/ProductCatalog.hpp"
 #include "persistence/DatabaseManager.hpp"
 #include "domain/ReceiptGenerator.hpp"
@@ -42,6 +43,35 @@ int main(){
                  << sale.createdAt << " | "
                  << sale.totalInCents << " cents\n";
         }
+
+        cout << "Sale ID to view (0 to exit): ";
+        int64_t requestedId = 0;
+        if (!(cin >> requestedId) || requestedId < 0) {
+            cerr << "Enter a valid sale ID.\n";
+            return 1;
+        }
+        if (requestedId == 0) {
+            return 0;
+        }
+
+        const auto details = sales.findById(requestedId);
+        if (!details) {
+            cout << "Sale not found.\n";
+            return 0;
+        }
+
+        cout << "\nSale #" << details->saleId << '\n';
+        for (const SavedSaleItem& item : details->items) {
+            cout << item.productName << " | quantity " << item.quantity
+                << " | weight " << item.weightMillipounds
+                << " millipounds | " << item.lineTotalInCents << " cents\n";
+        }
+        cout << "Subtotal: " << details->subtotalInCents << " cents\n"
+            << "Tax: " << details->taxInCents << " cents\n"
+            << "Total: " << details->totalInCents << " cents\n"
+            << "Cash: " << details->cashTenderedInCents << " cents\n"
+            << "Change: " << details->changeInCents << " cents\n";
+
         return 0;
     }
     if (choice != 1) {

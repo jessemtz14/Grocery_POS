@@ -48,4 +48,17 @@ int main(int argc, char* argv[]) {
     assert(oneSale.size() == 1);
     assert(oneSale[0].saleId == secondSaleId);
 
+    const auto details = repository.findById(saleId);
+    assert(details.has_value());
+    assert(details->saleId == saleId);
+    assert(details->subtotalInCents == 698);
+    assert(details->totalInCents == 698);
+    assert(details->cashTenderedInCents == 1000);
+    assert(details->changeInCents == 302);
+    assert(details->items.size() == 1);
+    assert(details->items[0].productName == "Milk");
+    assert(details->items[0].quantity == 2);
+    assert(details->items[0].lineTotalInCents == 698);
+    assert(!repository.findById(secondSaleId + 1).has_value());
+
 }
