@@ -21,6 +21,33 @@ int main(){
     DatabaseManager database("grocerpos.db");
     database.initializeSchema("data/schema.sql");
     cout << "Database ready." << endl;
+    SaleRepository sales(database);
+
+    cout << "\n1 - New sale\n2 - Recent sales\n0 - Exit\nChoice: ";
+    int choice = 0;
+    if (!(cin >> choice)) {
+        cerr << "Enter a valid choice.\n";
+        return 1;
+    }
+    if (choice == 0) {
+        return 0;
+    }
+    if (choice == 2) {
+        const auto recent = sales.listRecent(10);
+        if (recent.empty()) {
+            cout << "No sales yet.\n";
+        }
+        for (const SaleSummary& sale : recent) {
+            cout << "Sale #" << sale.saleId << " | "
+                 << sale.createdAt << " | "
+                 << sale.totalInCents << " cents\n";
+        }
+        return 0;
+    }
+    if (choice != 1) {
+        cerr << "Unknown choice.\n";
+        return 1;
+    }
 
     ProductCatalog catalog;
     catalog.addProduct(Product(1, "Milk", "1001", "Dairy",
@@ -35,7 +62,7 @@ int main(){
 
     while (true) {
         cout << "\n1001 - Milk ($3.49)\n2001 - Soap ($2.99)\n4011 - Bananas ($0.59/lb)\n";
-        cout << "Product code (0 to finish): ";
+        cout << "Product code (c to change, r to remove, 0 to total): ";
 
         string code;
         if (!(cin >> code)) {
@@ -44,6 +71,58 @@ int main(){
         }
         if (code == "0") {
             break;
+        }
+        if(code == "r"){
+            string codeToRemove;
+            cout << "Product code to remove: " ;
+            if(!(cin >> codeToRemove)){
+                cerr << "Could not read product code.\n";
+                return 1;
+            }
+            if (cart.removeItemsByCode(codeToRemove)){
+                cout << "Removed product " << codeToRemove << ".\n";
+            } else {
+                cout << "That product is not in the cart.\n";
+            }
+            continue;
+        }
+
+        if (code == "c"){
+            string codeToChange;
+            cout << "Product code to change: ";
+            if(!(cin >> codeToChange)){
+                cerr << "Could not read product code.\n";
+                return 1;
+            }
+
+            const Product* product = catalog.findByCode(codeToChange);
+            bool inCart = false;
+            for(const CartItem& item : cart.getItems()){
+                if (item.getProduct().getProductCode() == codeToChange){
+                    inCart = true;
+                    break;
+                }
+            }
+
+            if (product == nullptr || !inCart){
+                cout << "That product is not in the cart.\n";
+                continue;
+            }
+
+            const bool unit = product->getPricingType() == PricingType::UNIT;
+            int amount = 0;
+            cout << (unit ? "New quantity: "
+                    : "New weight in thousanths of a pound: ");
+            if (!(cin >> amount) || amount <= 0){
+                cerr << "Enter a positive amount.\n";
+                return 1;
+            }
+
+            CartItem updated(*product, unit ? amount : 0, unit ? 0 : amount);
+            cart.removeItemsByCode(codeToChange);
+            cart.addItem(updated);
+            cout << "Updated " << product->getName() << ".\n";
+            continue;
         }
 
         const Product* selected = catalog.findByCode(code);
@@ -96,7 +175,6 @@ int main(){
 
     try {
         CheckoutResult result = checkout.completeCashSale(cart, cashCents);
-        SaleRepository sales(database);
         const auto saleId = sales.save(cart, result);
         cout << "Sale #" << saleId << '\n';
         cout << ReceiptGenerator::generate(cart, result);

@@ -98,3 +98,40 @@ int64_t SaleRepository::save(
         throw;
     }
 }
+
+vector<SaleSummary> SaleRepository::listRecent(int limit) const {
+    if (limit <= 0){
+        throw invalid_argument("Limit must be positive.");
+    }
+    sqlite3_stmt* statement = nullptr;
+    const char* sql = 
+        "SELECT sale_id, created_at, total_cents "
+        "FROM sales ORDER BY sale_id DESC LIMIT ?;";
+
+    sqlite3* db = database.get();
+    if(sqlite3_prepare_v2(db, sql, -1, &statement, nullptr) != SQLITE_OK){
+        throw runtime_error(sqlite3_errmsg(db));
+    }
+    sqlite3_bind_int(statement, 1, limit);
+    vector<SaleSummary> sales;
+
+    try {
+        int status;
+        while((status = sqlite3_step(statement)) == SQLITE_ROW) {
+            sales.push_back({
+                sqlite3_column_int64(statement, 0),
+                reinterpret_cast<const char*>(
+                    sqlite3_column_text(statement, 1)),
+                sqlite3_column_int(statement,2)
+            });
+        }
+        if(status != SQLITE_DONE){
+            throw runtime_error(sqlite3_errmsg(db));
+        }
+    } catch (...) {
+        sqlite3_finalize(statement);
+        throw;
+    }
+    sqlite3_finalize(statement);
+    return sales;
+}

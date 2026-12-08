@@ -35,4 +35,17 @@ int main(int argc, char* argv[]) {
     assert(sqlite3_column_int(statement, 1) == 698);
     assert(sqlite3_step(statement) == SQLITE_DONE);
     sqlite3_finalize(statement);
+
+    const auto secondSaleId = repository.save(cart, result);
+    const auto recent = repository.listRecent();
+
+    assert(recent.size() == 2);
+    assert(recent[0].saleId == secondSaleId); // Newest first
+    assert(recent[1].saleId == saleId);
+    assert(recent[0].totalInCents == 698);
+
+    const auto oneSale = repository.listRecent(1);
+    assert(oneSale.size() == 1);
+    assert(oneSale[0].saleId == secondSaleId);
+
 }
