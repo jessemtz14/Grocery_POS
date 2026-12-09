@@ -26,6 +26,7 @@ add_executable(GrocerPOS
     src/domain/ReceiptGenerator.cpp
     src/persistence/DatabaseManager.cpp
     src/persistence/SaleRepository.cpp
+    src/persistence/ProductRepository.cpp
 )
 
 target_link_libraries(GrocerPOS PRIVATE SQLite3::SQLite3)

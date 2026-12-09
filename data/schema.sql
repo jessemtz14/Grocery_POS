@@ -20,3 +20,15 @@ CREATE TABLE IF NOT EXISTS sale_items (
     line_total_cents INTEGER NOT NULL CHECK (line_total_cents >= 0)
 );
 
+CREATE TABLE IF NOT EXISTS products (
+    product_id INTEGER PRIMARY KEY,
+    product_code TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
+    pricing_type TEXT NOT NULL
+        CHECK (pricing_type IN('UNIT', 'WEIGHTED')),
+    active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)),
+    taxable INTEGER NOT NULL DEFAULT 0 CHECK (taxable IN (0, 1))
+);
+
